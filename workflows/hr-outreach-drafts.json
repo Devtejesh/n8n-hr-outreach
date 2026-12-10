@@ -1,0 +1,177 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "901db97c-9e84-478f-b271-528eeb6ebe57",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "s24FhoZ9mXL59eCL",
+          "mode": "list",
+          "cachedResultName": "hr_outreach_contacts.csv",
+          "cachedResultUrl": "/projects/OtJiA78g2Tzvv3UR/datatables/s24FhoZ9mXL59eCL"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "Pending"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b9f23913-214a-4e04-8a5f-d6ec1a57018e",
+      "name": "Get row(s)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "19c59695-d8bd-4672-b5f5-191b657d0549",
+              "name": "Subject",
+              "value": "Exploring Job Opportunities - Gen AI Engineer || AI Engineer || LLM Engineer || Backend Engineer",
+              "type": "string"
+            },
+            {
+              "id": "d01c6a47-41fe-4e62-b438-55a6fe69019a",
+              "name": "Body ",
+              "value": "=Hi {{ ($json.name || '').trim() || 'Recruiting Team' }},\n\nI’m Urukuti Tejesh, a software engineer with hands-on experience in Generative AI, LLM integration, RAG, and backend development. I’m reaching out to explore AI and GenAI engineering opportunities{{ ($json.company || '').trim() ? ' at ' + $json.company.trim() : ' with your team' }}.\n\nI designed, built, and deployed AI Classroom to help students and job seekers practice interviews and learn with personalized feedback. It offers AI-powered mock interviews, interactive tutoring, and multilingual study support.\n\nA few areas I worked on:\n- Integrated LLMs and implemented prompt engineering and conversation context management.\n- Built backend services with Go, Python, FastAPI, and PostgreSQL, using Kafka for asynchronous processing.\n- Added retries and provider cooldowns to handle API rate limits, and tracked API performance and LLM token usage.\n\nLive demo: https://ai-classroom-frontend.onrender.com\nProject GitHub: https://github.com/Devtejesh/ai-classroom\n\nI’ve also built a RAG-based document Q&A application and conversational AI assistants using LangGraph.\n\nIf you’re hiring for a relevant role, I’d welcome the opportunity to discuss how my experience could contribute to your team.\n\nBest regards,\nUrukuti Tejesh\n+91 7386365655\nurukuti.tejesh@gmail.com\nLinkedIn: https://www.linkedin.com/in/urukuti-tejesh-689548436/",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1db18781-bc87-49be-bc6e-d9ab41267eef",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/Urukuti_Tejesh_Resume.pdf",
+        "options": {
+          "dataPropertyName": "Resume"
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "aad641f2-e514-40d1-b5ff-ea4228ba11be",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Edit Fields').item.json.Subject }}",
+        "message": "=\t{{ $('Edit Fields').item.json['Body '] }}",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "Resume"
+              }
+            ]
+          },
+          "sendTo": "={{ $('Get row(s)').item.json.email }}"
+        },
+        "operation": "create"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "2f3bc981-d61d-4c31-8ecc-7dd9498a4c1d",
+      "name": "Create a draft",
+      "webhookId": "d1512f95-d2c1-440f-8052-ae31da1a03ed"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d837e372-9dcc-47b8-9bad-73b7db5237ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "645bea08520998614b34238e6607a21e12817072ba91fc73e3fe4e81f45f97f8"
+  },
+  "nodeGroups": [],
+  "id": "CfXiI3XpbW4Wpi3X",
+  "tags": []
+}
