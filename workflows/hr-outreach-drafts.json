@@ -2,25 +2,14 @@
   "name": "My workflow 3",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
-      "id": "901db97c-9e84-478f-b271-528eeb6ebe57",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
       "parameters": {
         "operation": "get",
         "dataTableId": {
           "__rl": true,
-          "value": "s24FhoZ9mXL59eCL",
+          "value": "5UqBoNp0ouqtkqIn",
           "mode": "list",
-          "cachedResultName": "hr_outreach_contacts.csv",
-          "cachedResultUrl": "/projects/OtJiA78g2Tzvv3UR/datatables/s24FhoZ9mXL59eCL"
+          "cachedResultName": "CSV UTF 8 csv",
+          "cachedResultUrl": "/projects/OtJiA78g2Tzvv3UR/datatables/5UqBoNp0ouqtkqIn"
         },
         "matchType": "allConditions",
         "filters": {
@@ -31,7 +20,7 @@
             }
           ]
         },
-        "limit": 1
+        "limit": 10
       },
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -55,7 +44,7 @@
             {
               "id": "d01c6a47-41fe-4e62-b438-55a6fe69019a",
               "name": "Body ",
-              "value": "=Hi {{ ($json.name || '').trim() || 'Recruiting Team' }},\n\nI’m Urukuti Tejesh, a software engineer with hands-on experience in Generative AI, LLM integration, RAG, and backend development. I’m reaching out to explore AI and GenAI engineering opportunities{{ ($json.company || '').trim() ? ' at ' + $json.company.trim() : ' with your team' }}.\n\nI designed, built, and deployed AI Classroom to help students and job seekers practice interviews and learn with personalized feedback. It offers AI-powered mock interviews, interactive tutoring, and multilingual study support.\n\nA few areas I worked on:\n- Integrated LLMs and implemented prompt engineering and conversation context management.\n- Built backend services with Go, Python, FastAPI, and PostgreSQL, using Kafka for asynchronous processing.\n- Added retries and provider cooldowns to handle API rate limits, and tracked API performance and LLM token usage.\n\nLive demo: https://ai-classroom-frontend.onrender.com\nProject GitHub: https://github.com/Devtejesh/ai-classroom\n\nI’ve also built a RAG-based document Q&A application and conversational AI assistants using LangGraph.\n\nIf you’re hiring for a relevant role, I’d welcome the opportunity to discuss how my experience could contribute to your team.\n\nBest regards,\nUrukuti Tejesh\n+91 7386365655\nurukuti.tejesh@gmail.com\nLinkedIn: https://www.linkedin.com/in/urukuti-tejesh-689548436/",
+              "value": "=Hi {{ ($json.name || '').trim() || 'Recruiting Team' }},\n\nI’m Urukuti Tejesh, a software engineer with hands-on experience in Generative AI, LLM integration, RAG, and backend development. I’m reaching out to explore AI and GenAI engineering opportunities{{ ($json.company || '').trim() ? ' at ' + $json.company.trim() : ' with your team' }}.\n\nI designed, built, and deployed AI Classroom to help students and job seekers practice interviews and learn with personalized feedback. It offers AI-powered mock interviews, interactive tutoring, and multilingual study support.\n\nA few areas I worked on:\n- Integrated LLMs and implemented prompt engineering and conversation context management.\n- Built backend services with Go, Python, FastAPI, and PostgreSQL, using Kafka for asynchronous processing.\n- Added retries and provider cooldowns to handle API rate limits, and tracked API performance and LLM token usage.\n\nLive demo: https://ai-classroom-frontend.onrender.com\nProject GitHub: https://github.com/Devtejesh/ai-classroom\n\nI’ve also built a RAG-based document Q&A application and conversational AI assistants using LangGraph.\n\nIf you’re hiring for a relevant role, I’d welcome the opportunity to discuss how my experience could contribute to your team.\n\nBest regards,\nUrukuti Tejesh\n[YOUR_PHONE]\n[YOUR_EMAIL]\nLinkedIn: https://www.linkedin.com/in/urukuti-tejesh-689548436/",
               "type": "string"
             }
           ]
@@ -89,8 +78,9 @@
     },
     {
       "parameters": {
-        "resource": "draft",
+        "sendTo": "={{ $('Get row(s)').item.json.email }}",
         "subject": "={{ $('Edit Fields').item.json.Subject }}",
+        "emailType": "text",
         "message": "=\t{{ $('Edit Fields').item.json['Body '] }}",
         "options": {
           "attachmentsUi": {
@@ -99,10 +89,8 @@
                 "property": "Resume"
               }
             ]
-          },
-          "sendTo": "={{ $('Get row(s)').item.json.email }}"
-        },
-        "operation": "create"
+          }
+        }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
@@ -111,22 +99,205 @@
         0
       ],
       "id": "2f3bc981-d61d-4c31-8ecc-7dd9498a4c1d",
-      "name": "Create a draft",
-      "webhookId": "d1512f95-d2c1-440f-8052-ae31da1a03ed"
+      "name": "Send a message",
+      "webhookId": "d1512f95-d2c1-440f-8052-ae31da1a03ed",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "5UqBoNp0ouqtkqIn",
+          "mode": "list",
+          "cachedResultName": "CSV UTF 8 csv",
+          "cachedResultUrl": "/projects/OtJiA78g2Tzvv3UR/datatables/5UqBoNp0ouqtkqIn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "email",
+              "keyValue": "={{ $('Get row(s)').item.json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "SENT"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sent_at",
+              "displayName": "sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        -96
+      ],
+      "id": "a06032ee-d67a-4f53-86a0-0b1f5dd5531e",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "5UqBoNp0ouqtkqIn",
+          "mode": "list",
+          "cachedResultName": "CSV UTF 8 csv",
+          "cachedResultUrl": "/projects/OtJiA78g2Tzvv3UR/datatables/5UqBoNp0ouqtkqIn"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "status",
+              "keyValue": "={{ $('Get row(s)').item.json.email }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "SENT FAILED"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sent_at",
+              "displayName": "sent_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1088,
+        144
+      ],
+      "id": "8001f8bd-39a1-4273-9079-59c65ff74ef9",
+      "name": "Update row(s)1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0e2524d2-db9d-4d58-ac9a-4904903154aa",
+      "name": "When clicking ‘Execute workflow’"
     }
   ],
   "connections": {
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "Get row(s)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Get row(s)": {
       "main": [
         [
@@ -153,7 +324,36 @@
       "main": [
         [
           {
-            "node": "Create a draft",
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
             "type": "main",
             "index": 0
           }
@@ -164,9 +364,14 @@
   "active": false,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "executionTimeout": -1,
+    "redactCallerExecutions": true
   },
-  "versionId": "d837e372-9dcc-47b8-9bad-73b7db5237ea",
+  "versionId": "e5719932-5a18-4ae8-984f-f4037a54bf89",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "645bea08520998614b34238e6607a21e12817072ba91fc73e3fe4e81f45f97f8"
